@@ -1,0 +1,2713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sage Page</title>
+  <!-- Libraries for direct Image & PDF download -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    /* LIGHT MODE */
+    :root {
+      --bg: #ffffff;
+      --surface: #f7f6fc;
+      --surface-2: #ece8fa;
+      --border: #d8d1ee;
+      --cyan: #00b8d4;
+      --cyan-title-bright: #00c4e0;
+      --cyan-title-dark: #0099b3;
+      --cyan-active: #0e7490;
+      --lavender: #7c5dfa;
+      --lavender-soft: rgba(124, 93, 250, 0.12);
+      --red: #dc2626;
+      --green: #16a34a;
+      --green-text: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --input-bg: #ffffff;
+      --paper-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+    }
+
+    /* DEFAULT: DARK MODE (BLACK, CYAN, LAVENDER) */
+    body.dark-mode {
+      --bg: #000000;
+      --surface: #0d0e14;
+      --surface-2: #161824;
+      --border: #2a2640;
+      --cyan: #00e5ff;
+      --cyan-title-bright: #33eeff;
+      --cyan-title-dark: #00bed4;
+      --cyan-active: #0b6b7a;
+      --lavender: #c4a7ff;
+      --lavender-soft: rgba(196, 167, 255, 0.14);
+      --red: #ff4d4d;
+      --green: #22c55e;
+      --green-text: #000000;
+      --text: #f8fafc;
+      --muted: #9b95b3;
+      --input-bg: #000000;
+      --paper-shadow: 0 0 28px rgba(196, 167, 255, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding: 20px;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* ---------- HEADER, THEME SWITCH & 3-BAR MENU ---------- */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--cyan-title-dark);
+      font-weight: 800;
+      font-size: 28px;
+      line-height: 1.1;
+    }
+
+    .title-initial {
+      color: var(--cyan-title-bright);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 12px 0 8px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--cyan);
+    }
+
+    .toggle-track {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 5px;
+      font-size: 11px;
+    }
+
+    .toggle-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--cyan);
+      transition: transform 0.22s ease;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    body.dark-mode .toggle-thumb {
+      transform: translateX(20px);
+      background: var(--lavender);
+    }
+
+    .menu-btn {
+      width: 40px;
+      height: 40px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .menu-btn:hover {
+      background: var(--surface-2);
+      border-color: var(--lavender);
+    }
+
+    .menu-btn span {
+      display: block;
+      width: 20px;
+      height: 2.5px;
+      background: var(--lavender);
+      border-radius: 2px;
+    }
+
+    /* Slide-out Menu Bar */
+    .menu-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 199;
+      display: none;
+    }
+
+    .menu-overlay.open {
+      display: block;
+    }
+
+    .menu-drawer {
+      position: fixed;
+      top: 0;
+      right: -300px;
+      width: 260px;
+      height: 100vh;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: -8px 0 28px rgba(0, 0, 0, 0.35);
+      z-index: 200;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: right 0.22s ease;
+    }
+
+    .menu-drawer.open {
+      right: 0;
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-header strong {
+      font-size: 16px;
+      color: var(--cyan);
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: var(--lavender);
+      line-height: 1;
+    }
+
+    .close-btn:hover {
+      color: var(--cyan);
+    }
+
+    .menu-item-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--lavender);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .menu-item-btn:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    /* ---------- CENTERED ABOUT POP-UP ---------- */
+    .about-modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 400;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      cursor: pointer;
+    }
+
+    .about-modal-overlay.open {
+      display: flex;
+    }
+
+    .about-modal-box {
+      width: 100%;
+      max-width: 490px;
+      background: var(--surface);
+      border: 1.5px solid var(--cyan);
+      border-radius: 18px;
+      padding: 30px 32px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      text-align: center;
+      animation: popIn 0.18s ease-out;
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: scale(0.92);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .about-modal-box h3 {
+      margin: 0 0 14px;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--cyan);
+    }
+
+    .about-modal-box p {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--text);
+    }
+
+    .about-signature {
+      margin-top: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--lavender);
+    }
+
+    .intro-paragraph {
+      min-height: 36px;
+      margin: 12px 0 18px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* ---------- SEMI | EDIT BAR ---------- */
+    .mode-bar {
+      display: inline-flex;
+      width: 100%;
+      max-width: 340px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 20px;
+    }
+
+    .mode-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--lavender);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 10px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--cyan-active);
+      color: #f8fafc;
+    }
+
+    /* ---------- LAYOUT (MOBILE & LAPTOP) ---------- */
+    .semi-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+      width: 100%;
+    }
+
+    @media (min-width: 960px) {
+      .semi-layout {
+        grid-template-columns: 380px minmax(0, 1fr);
+        gap: 30px;
+      }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ---------- LEFT CONTROL PANEL ---------- */
+    .panel {
+      width: 100%;
+      min-width: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--cyan);
+      margin: 0;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--lavender);
+    }
+
+    .paste-btn {
+      padding: 3px 10px;
+      border: 1.5px solid #4ade80;
+      border-radius: 6px;
+      background: var(--green);
+      color: var(--green-text);
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .paste-btn:hover,
+    .paste-cube-btn:hover {
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.55);
+      transform: translateY(-1px);
+    }
+
+    .paste-btn:active,
+    .paste-cube-btn:active {
+      transform: scale(0.95);
+    }
+
+    .paste-cube-btn {
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      border: 1.5px solid #4ade80;
+      border-radius: 5px;
+      background: var(--green);
+      color: var(--green-text);
+      font-size: 12px;
+      font-weight: 900;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+    }
+
+    .field input[type="text"],
+    .field textarea,
+    .adjust-popup select,
+    .adjust-popup input[type="number"] {
+      width: 100%;
+      min-width: 0;
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    /* Non-resizable manually; auto-expands only when text exceeds box */
+    .field textarea {
+      resize: none;
+      overflow-y: hidden;
+      line-height: 1.4;
+    }
+
+    .field input:focus,
+    .field textarea:focus,
+    .adjust-popup select:focus,
+    .adjust-popup input:focus {
+      outline: none;
+      border-color: var(--cyan);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    /* ---------- EDIT SELECTED ITEM (LAVENDER OUTLINE, "EDIT" RED, "SELECTED ITEM" LAVENDER) ---------- */
+    .adjust-wrap {
+      position: relative;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    .adjust-bar-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--lavender);
+      background: var(--surface);
+      color: var(--lavender);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .adjust-bar-btn:hover,
+    .adjust-bar-btn.open {
+      background: var(--surface-2);
+      border-color: var(--lavender);
+      box-shadow: 0 0 12px rgba(196, 167, 255, 0.22);
+    }
+
+    .edit-word-red {
+      color: var(--red);
+    }
+
+    .selected-item-lavender {
+      color: var(--lavender);
+    }
+
+    .adjust-bar-arrow {
+      font-size: 12px;
+      color: var(--lavender);
+      transition: transform 0.2s ease;
+    }
+
+    .adjust-bar-btn.open .adjust-bar-arrow {
+      transform: rotate(180deg);
+    }
+
+    .adjust-popup {
+      display: none;
+      margin-top: 10px;
+      background: var(--surface-2);
+      border: 1.5px solid var(--lavender);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .adjust-popup.open {
+      display: flex;
+    }
+
+    .popup-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .popup-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .reset-btn {
+      background: var(--surface);
+      color: var(--lavender);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .reset-btn:hover:not(:disabled) {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .reset-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .popup-close-btn {
+      background: var(--surface);
+      color: var(--lavender);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      width: 26px;
+      height: 26px;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .popup-close-btn:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .selected-badge {
+      font-size: 12px;
+      color: var(--lavender);
+      background: var(--lavender-soft);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+
+    .selected-badge strong {
+      color: var(--cyan);
+    }
+
+    .style-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .align-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .style-btn {
+      background: var(--surface);
+      color: var(--lavender);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .style-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .style-btn.active {
+      background: var(--cyan-active);
+      color: #f8fafc;
+      border-color: var(--cyan-active);
+    }
+
+    .color-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--lavender);
+    }
+
+    .color-wrap input[type="color"] {
+      width: 34px;
+      height: 32px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: transparent;
+      cursor: pointer;
+      padding: 2px;
+    }
+
+    .dim-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    .spacing-slider {
+      width: 100%;
+      accent-color: var(--cyan);
+      cursor: pointer;
+      margin: 2px 0 0;
+    }
+
+    .spacing-slider:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .spacing-val {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--cyan);
+    }
+
+    /* ---------- DOWNLOAD BUTTONS (AT THE BOTTOM) ---------- */
+    .download-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 10px;
+      padding-top: 6px;
+    }
+
+    .btn-download-pdf {
+      padding: 12px 10px;
+      border: 1.5px solid #166534;
+      border-radius: 10px;
+      background: #14532d;
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-download-pdf:hover {
+      background: #166534;
+    }
+
+    .btn-download-img {
+      padding: 12px 10px;
+      border: 1.5px solid #4ade80;
+      border-radius: 10px;
+      background: #22c55e;
+      color: #000000;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-download-img:hover {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .btn-download-pdf:active,
+    .btn-download-img:active {
+      transform: scale(0.97);
+    }
+
+    /* ---------- PREVIEW COLUMN (LAVENDER OUTLINE ONLY, RED WORDS) & BOLD GRAY NOTE ---------- */
+    .preview-column {
+      width: 100%;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .preview-toggle-btn {
+      width: 100%;
+      max-width: 794px;
+      padding: 15px 22px;
+      border-radius: 14px;
+      border: 1.5px solid var(--lavender);
+      background: var(--surface);
+      color: var(--red);
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .preview-toggle-btn:hover,
+    .preview-toggle-btn.open {
+      background: var(--surface-2);
+      border-color: var(--lavender);
+      box-shadow: 0 0 14px rgba(196, 167, 255, 0.22);
+    }
+
+    .preview-arrow {
+      font-size: 18px;
+      color: var(--lavender);
+      transition: transform 0.22s ease;
+      display: inline-block;
+    }
+
+    .preview-toggle-btn.open .preview-arrow {
+      transform: rotate(180deg);
+    }
+
+    .preview-note {
+      margin: 2px 0 6px;
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #9ca3af;
+      text-align: center;
+    }
+
+    /* ---------- A4 CANVAS PREVIEW (NEVER OVERFLOWS MOBILE WIDTH) ---------- */
+    .canvas-viewport {
+      width: 100%;
+      min-width: 0;
+      display: flex;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .canvas-scale-box {
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    #a4-page {
+      transform-origin: top left;
+    }
+
+    #a4-page,
+    .a4-export-clone {
+      box-sizing: content-box;
+      width: 794px;
+      height: 1123px;
+      background: #ffffff;
+      position: relative;
+      border: 2px solid var(--border);
+      box-shadow: var(--paper-shadow);
+      overflow: hidden;
+      font-family: "Times New Roman", Georgia, serif;
+    }
+
+    /* Crisp Canva-Style SVG Dotted Alignment Guides */
+    #guides-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 794px;
+      height: 1123px;
+      pointer-events: none;
+      z-index: 90;
+    }
+
+    #guide-labels {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 95;
+    }
+
+    .guide-pill {
+      position: absolute;
+      background: #ff2e97;
+      color: #ffffff;
+      font-family: system-ui, sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 6px;
+      white-space: nowrap;
+      transform: translate(-50%, 0);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    .guide-pill.center-pill {
+      background: #00b8d4;
+    }
+
+    /* Draggable & Resizable Items */
+    .item {
+      position: absolute;
+      border: 1.5px solid transparent;
+      border-radius: 4px;
+      padding: 4px 6px;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .item:hover {
+      border-color: rgba(0, 184, 212, 0.55);
+    }
+
+    .item.selected {
+      border-color: var(--cyan);
+      z-index: 20;
+    }
+
+    .item.resizing {
+      border-color: #ef4444;
+    }
+
+    .item:active {
+      cursor: grabbing;
+    }
+
+    /* Small Red Pixel Readings on Length (X) and Breadth (Y) Lines */
+    .dim-reading {
+      position: absolute;
+      display: none;
+      color: #ef4444;
+      background: #ffffff;
+      font-family: system-ui, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      padding: 1px 4px;
+      border-radius: 3px;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    .dim-reading.dim-x {
+      top: 0;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .dim-reading.dim-y {
+      left: 0;
+      top: 50%;
+      transform: translate(-50%, -50%) rotate(-90deg);
+    }
+
+    .item.resizing .dim-reading {
+      display: block;
+    }
+
+    @media (hover: hover) {
+      .item:hover .dim-reading {
+        display: block;
+      }
+    }
+
+    /* Hide readings, empty placeholders, handles, and missing-logo box on export clone */
+    .exporting .dim-reading,
+    .exporting .resize-handle,
+    .exporting #logo-fallback {
+      display: none !important;
+    }
+
+    .exporting .item {
+      border-color: transparent !important;
+    }
+
+    .exporting .item-text.is-placeholder {
+      visibility: hidden !important;
+    }
+
+    .resize-handle {
+      position: absolute;
+      right: -8px;
+      bottom: -8px;
+      width: 16px;
+      height: 16px;
+      background: var(--lavender);
+      border: 2px solid #000000;
+      border-radius: 50%;
+      cursor: nwse-resize;
+      display: none;
+      touch-action: none;
+      z-index: 45;
+    }
+
+    .item.selected .resize-handle {
+      display: block;
+    }
+
+    .item-text {
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.3;
+      color: #111111;
+    }
+
+    /* Keep Subject Name perfectly centered vertically inside its box */
+    #out-subject {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .item-text.is-placeholder {
+      color: #9ca3af !important;
+    }
+
+    /* Centered Logo Container: Prevents Stretching in Preview & Export */
+    #item-logo,
+    .logo-item-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+
+    #logo-img,
+    .logo-img-el {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      display: block;
+      pointer-events: none;
+    }
+
+    #logo-fallback {
+      display: none;
+      width: 100%;
+      height: 100%;
+      border: 2px dashed #94a3b8;
+      color: #64748b;
+      font-family: system-ui, sans-serif;
+      font-size: 14px;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+      pointer-events: none;
+    }
+
+    /* Edit Tab */
+    .edit-placeholder {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      color: var(--lavender);
+      font-size: 15px;
+      max-width: 500px;
+    }
+
+    /* Short Pop-up Toast */
+    .popup-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1.5px solid var(--cyan);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 300;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      text-align: center;
+      max-width: 90vw;
+    }
+
+    .popup-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ---------- MOBILE RESPONSIVE TUNING ---------- */
+    @media (max-width: 640px) {
+      body {
+        padding: 14px 12px 28px;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+
+      .theme-toggle {
+        height: 36px;
+        padding: 0 10px 0 6px;
+        font-size: 12px;
+        gap: 6px;
+      }
+
+      .menu-btn {
+        width: 36px;
+        height: 36px;
+      }
+
+      .intro-paragraph {
+        min-height: 22px;
+        margin: 8px 0 14px;
+      }
+
+      .mode-bar {
+        max-width: 100%;
+        margin-bottom: 16px;
+      }
+
+      .panel {
+        padding: 14px;
+      }
+
+      /* 16px prevents mobile browser auto-zoom on tap */
+      .field input[type="text"],
+      .field textarea,
+      .adjust-popup select,
+      .adjust-popup input[type="number"] {
+        font-size: 16px;
+      }
+
+      .preview-toggle-btn {
+        font-size: 18px;
+        padding: 12px 16px;
+      }
+
+      .about-modal-box {
+        padding: 24px 20px;
+      }
+    }
+
+    /* Clean Print Fallback */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+      }
+
+      .top-header,
+      .intro-paragraph,
+      .mode-bar,
+      .panel,
+      .preview-toggle-btn,
+      .preview-note,
+      .menu-drawer,
+      .menu-overlay,
+      .about-modal-overlay,
+      .popup-toast,
+      #guides-svg,
+      #guide-labels,
+      .resize-handle,
+      .dim-reading,
+      #logo-fallback {
+        display: none !important;
+      }
+
+      .item-text.is-placeholder {
+        visibility: hidden !important;
+      }
+
+      .semi-layout,
+      .preview-column,
+      .canvas-viewport {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .canvas-scale-box {
+        width: auto !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+
+      #a4-page {
+        transform: none !important;
+        border: none !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+      }
+
+      .item {
+        border-color: transparent !important;
+      }
+    }
+  </style>
+</head>
+<body class="dark-mode">
+
+  <!-- TOP HEADER WITH DARK/LIGHT SWITCH & 3-BAR MENU -->
+  <header class="top-header">
+    <h1><span class="title-initial">S</span>age <span class="title-initial">P</span>age</h1>
+    <div class="header-actions">
+      <button type="button" class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="Switch Dark / Light Mode">
+        <span class="toggle-track">
+          <span>☀️</span>
+          <span>🌙</span>
+          <span class="toggle-thumb"></span>
+        </span>
+        <span id="theme-label">Dark</span>
+      </button>
+
+      <button class="menu-btn" id="menu-open-btn" aria-label="Open Menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- SLIDE-OUT MENU BAR -->
+  <div class="menu-overlay" id="menu-overlay"></div>
+  <aside class="menu-drawer" id="menu-drawer">
+    <div class="drawer-header">
+      <strong>Menu</strong>
+      <button class="close-btn" id="menu-close-btn">×</button>
+    </div>
+
+    <button type="button" class="menu-item-btn" onclick="openAbout()">About</button>
+  </aside>
+
+  <!-- CENTERED ABOUT POP-UP (CLICK ANYWHERE TO CLOSE BOTH) -->
+  <div class="about-modal-overlay" id="about-modal-overlay" onclick="closeAboutAndMenu()">
+    <div class="about-modal-box">
+      <h3>About</h3>
+      <p>I created this because it is simple, easy, precise, and consistent.</p>
+      <div class="about-signature">~ H.P.</div>
+    </div>
+  </div>
+
+  <!-- SPACE FOR PARAGRAPH -->
+  <p class="intro-paragraph" id="intro-paragraph"></p>
+
+  <!-- SEMI | EDIT BAR -->
+  <div class="mode-bar">
+    <button class="mode-btn active" id="btn-semi" onclick="setMode('semi')">Semi</button>
+    <button class="mode-btn" id="btn-edit" onclick="setMode('edit')">Edit</button>
+  </div>
+
+  <!-- SEMI MODE -->
+  <div class="semi-layout" id="semi-section">
+
+    <!-- LEFT (TOP ON MOBILE): PAGE DETAILS, COLLAPSIBLE EDIT BAR & DOWNLOAD BUTTONS -->
+    <div class="panel">
+      <p class="panel-title">Page Details</p>
+
+      <div class="field">
+        <div class="label-row">
+          <label for="in-institute">Name of Institute</label>
+          <button
+            type="button"
+            class="paste-btn"
+            id="fill-institute-btn"
+            title="Press to paste default Institute example"
+            onclick="toggleExample('institute')"
+          >P 2 Paste</button>
+        </div>
+        <textarea id="in-institute" rows="2" placeholder="Institute of Management Studies (IMS)
+Sage University, Indore"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="in-subject">Subject</label>
+        <textarea id="in-subject" rows="2" placeholder="Subject Name"></textarea>
+      </div>
+
+      <div class="field">
+        <div class="label-row">
+          <label for="in-program">Program</label>
+          <button
+            type="button"
+            class="paste-btn"
+            id="fill-program-btn"
+            title="Press to paste default Program example"
+            onclick="toggleExample('program')"
+          >P 2 Paste</button>
+        </div>
+        <textarea id="in-program" rows="2" placeholder="Submitted for fulfilment of BBA 1st Semester
+Program Curriculum"></textarea>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <div class="label-row">
+            <label for="in-to">Submitted To</label>
+            <button
+              type="button"
+              class="paste-cube-btn"
+              id="fill-to-btn"
+              title="Paste 'Submitted To' only"
+              onclick="toggleFooterPaste('to')"
+            >P</button>
+          </div>
+          <textarea id="in-to" rows="1" placeholder="Marut Sir"></textarea>
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label for="in-by">Submitted By</label>
+            <button
+              type="button"
+              class="paste-cube-btn"
+              id="fill-by-btn"
+              title="Paste 'Submitted By' only"
+              onclick="toggleFooterPaste('by')"
+            >P</button>
+          </div>
+          <textarea id="in-by" rows="1" placeholder="Your Name"></textarea>
+        </div>
+      </div>
+
+      <!-- EDIT SELECTED ITEM (LAVENDER OUTLINE, "EDIT" RED, "SELECTED ITEM" LAVENDER) -->
+      <div class="adjust-wrap">
+        <button type="button" class="adjust-bar-btn" id="adjust-bar-btn" onclick="toggleAdjustPopup()">
+          <span class="edit-word-red">Edit</span>
+          <span class="adjust-bar-arrow">▼</span>
+        </button>
+
+        <!-- SMALL POP-UP (OPENS ONLY WHEN CLICKED) -->
+        <div class="adjust-popup" id="adjust-popup">
+          <div class="popup-head">
+            <div class="selected-badge">Selected: <strong id="selected-name">Tap any item on page</strong></div>
+            <div class="popup-head-actions">
+              <button type="button" class="reset-btn" id="ctrl-reset" onclick="resetSelectedItem()" disabled>Reset</button>
+              <button type="button" class="popup-close-btn" onclick="toggleAdjustPopup(false)" title="Close">×</button>
+            </div>
+          </div>
+
+          <!-- TEXT BOX: ADD YOUR OWN -->
+          <button type="button" class="style-btn" id="add-textbox-btn" onclick="addTextBox()">+ Text Box</button>
+
+          <div class="field" id="custom-text-field" style="display: none;">
+            <div class="label-row">
+              <label for="in-custom">Text in this box</label>
+              <button type="button" class="reset-btn" onclick="removeTextBox()">Delete box</button>
+            </div>
+            <textarea id="in-custom" rows="2" placeholder="Type anything"></textarea>
+          </div>
+
+          <div class="row-2">
+            <div>
+              <span class="dim-label">Font</span>
+              <select id="ctrl-font">
+                <option value="'Times New Roman', Georgia, serif">Times New Roman</option>
+                <option value="Georgia, serif">Georgia</option>
+                <option value="'Palatino Linotype', serif">Palatino</option>
+                <option value="Arial, Helvetica, sans-serif">Arial</option>
+                <option value="Verdana, sans-serif">Verdana</option>
+                <option value="'Trebuchet MS', sans-serif">Trebuchet MS</option>
+                <option value="'Courier New', monospace">Courier New</option>
+              </select>
+            </div>
+
+            <div>
+              <span class="dim-label">Font Size (px)</span>
+              <input type="number" id="ctrl-size" min="10" max="100" value="32" />
+            </div>
+          </div>
+
+          <div class="style-row">
+            <button type="button" class="style-btn" id="ctrl-bold" onclick="toggleFontStyle('bold')">B</button>
+            <button type="button" class="style-btn" id="ctrl-italic" onclick="toggleFontStyle('italic')"><i>I</i></button>
+            <button type="button" class="style-btn" id="ctrl-underline" onclick="toggleFontStyle('underline')"><u>U</u></button>
+
+            <div class="color-wrap">
+              <span>Color:</span>
+              <input type="color" id="ctrl-color" value="#111111" />
+            </div>
+          </div>
+
+          <div>
+            <span class="dim-label">Text Alignment</span>
+            <div class="align-row">
+              <button type="button" class="style-btn" id="ctrl-align-left" onclick="setTextAlign('left')" title="Move text to Left">Left</button>
+              <button type="button" class="style-btn" id="ctrl-align-center" onclick="setTextAlign('center')" title="Move text to Center">Center</button>
+              <button type="button" class="style-btn" id="ctrl-align-right" onclick="setTextAlign('right')" title="Move text to Right">Right</button>
+            </div>
+          </div>
+
+          <!-- LINE SPACING CONTROL -->
+          <div>
+            <div class="label-row">
+              <span class="dim-label" style="margin-bottom: 0;">Line Spacing</span>
+              <span class="spacing-val" id="ctrl-line-height-val">1.3</span>
+            </div>
+            <input type="range" class="spacing-slider" id="ctrl-line-height" min="0.8" max="2.5" step="0.05" value="1.3" />
+          </div>
+
+          <div class="row-2">
+            <div>
+              <span class="dim-label">Width (px)</span>
+              <input type="number" id="ctrl-width" min="40" max="780" value="280" />
+            </div>
+            <div>
+              <span class="dim-label">Height (px)</span>
+              <input type="number" id="ctrl-height" min="30" max="900" value="280" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DOWNLOAD AS PDF (LEFT, DARK GREEN) | DOWNLOAD (RIGHT, GREEN) -->
+      <div class="download-row">
+        <button type="button" class="btn-download-pdf" onclick="downloadAsPDF()">Download as PDF</button>
+        <button type="button" class="btn-download-img" onclick="downloadAsImage()">Download</button>
+      </div>
+    </div>
+
+    <!-- RIGHT (BOTTOM ON MOBILE): PREVIEW BOX + BOLD GRAY NOTE + SAGE PAGE -->
+    <div class="preview-column">
+      <button type="button" class="preview-toggle-btn open" id="preview-toggle-btn" onclick="togglePreview()">
+        <span>PREVIEW</span>
+        <span class="preview-arrow">▼</span>
+      </button>
+
+      <p class="preview-note">Gray text won't appear in your download.</p>
+
+      <div class="canvas-viewport" id="canvas-viewport">
+        <div class="canvas-scale-box" id="canvas-scale-box">
+          <div id="a4-page">
+            <!-- SVG DOTTED GUIDES LAYER -->
+            <svg id="guides-svg" viewBox="0 0 794 1123" xmlns="http://www.w3.org/2000/svg"></svg>
+            <div id="guide-labels"></div>
+
+            <!-- DEFAULT LOGO -->
+            <div class="item logo-item-box" id="item-logo" data-label="Logo" style="left: 257px; top: 38px; width: 280px; height: 280px;">
+              <img
+                id="logo-img"
+                class="logo-img-el"
+                src="logo.png"
+                alt="Logo"
+                onerror="this.style.display='none'; document.getElementById('logo-fallback').style.display='flex';"
+              />
+              <div id="logo-fallback">Default Logo Area<br />(Save your HD logo as <b>logo.png</b> in this folder)</div>
+              <div class="resize-handle"></div>
+            </div>
+
+            <!-- 1. NAME OF INSTITUTE -->
+            <div class="item" id="item-institute" data-label="Name of Institute" data-input="in-institute" style="left: 67px; top: 360px; width: 660px; height: 110px;">
+              <div class="item-text is-placeholder" id="out-institute" style="font-size: 36px; font-weight: 500; line-height: 1.3;">Institute of Management Studies (IMS)
+Sage University, Indore</div>
+              <div class="resize-handle"></div>
+            </div>
+
+            <!-- 2. SUBJECT (CENTERED VERTICALLY & HORIZONTALLY BETWEEN INSTITUTE & PROGRAM) -->
+            <div class="item" id="item-subject" data-label="Subject" data-input="in-subject" style="left: 37px; top: 525px; width: 720px; height: 130px;">
+              <div class="item-text is-placeholder" id="out-subject" style="font-size: 46px; font-weight: 700; line-height: 1.3;">Subject Name</div>
+              <div class="resize-handle"></div>
+            </div>
+
+            <!-- 3. PROGRAM -->
+            <div class="item" id="item-program" data-label="Program" data-input="in-program" style="left: 67px; top: 715px; width: 660px; height: 100px;">
+              <div class="item-text is-placeholder" id="out-program" style="font-size: 31px; font-weight: 400; line-height: 1.3;">Submitted for fulfilment of BBA 1st Semester
+Program Curriculum</div>
+              <div class="resize-handle"></div>
+            </div>
+
+            <!-- 4A. SUBMITTED TO (HEADING - SEPARATE BOX) -->
+            <div class="item" id="item-to-label" data-label="Submitted To (Heading)" data-input="in-to" data-footer-role="label" style="left: 55px; top: 895px; width: 260px; height: 48px;">
+              <div class="item-text is-placeholder" id="out-to-label" style="font-size: 30px; font-weight: 700; line-height: 1.3;">Submitted To</div>
+              <div class="resize-handle"></div>
+            </div>
+
+            <!-- 4B. SUBMITTED TO (NAME - SEPARATE BOX) -->
+            <div class="item" id="item-to-name" data-label="Submitted To (Name)" data-input="in-to" data-footer-role="name" style="left: 55px; top: 945px; width: 260px; height: 80px;">
+              <div class="item-text is-placeholder" id="out-to-name" style="font-size: 30px; font-weight: 400; line-height: 1.3;">Marut Sir</div>
+              <div class="resize-handle"></div>
+            </div>
+
+            <!-- 5A. SUBMITTED BY (HEADING - SEPARATE BOX) -->
+            <div class="item" id="item-by-label" data-label="Submitted By (Heading)" data-input="in-by" data-footer-role="label" style="left: 479px; top: 895px; width: 260px; height: 48px;">
+              <div class="item-text is-placeholder" id="out-by-label" style="font-size: 30px; font-weight: 700; line-height: 1.3;">Submitted By</div>
+              <div class="resize-handle"></div>
+            </div>
+
+            <!-- 5B. SUBMITTED BY (NAME - SEPARATE BOX) -->
+            <div class="item" id="item-by-name" data-label="Submitted By (Name)" data-input="in-by" data-footer-role="name" style="left: 479px; top: 945px; width: 260px; height: 80px;">
+              <div class="item-text is-placeholder" id="out-by-name" style="font-size: 30px; font-weight: 400; line-height: 1.3;">Your Name</div>
+              <div class="resize-handle"></div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- EDIT MODE -->
+  <div class="semi-layout hidden" id="edit-section"><div class="panel" id="edit-panel"></div></div>
+
+  <!-- SHORT POP-UP MESSAGE -->
+  <div class="popup-toast" id="popup-toast"></div>
+
+  <script>
+    const PAGE_W = 794;
+    const PAGE_H = 1123;
+    const PAGE_OUTER_W = PAGE_W + 4;
+    const PAGE_OUTER_H = PAGE_H + 4;
+    const SNAP_THRESHOLD = 12;
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const DEFAULT_FILE_NAME = "Sage page";
+
+    const menuDrawer = document.getElementById("menu-drawer");
+    const menuOverlay = document.getElementById("menu-overlay");
+    const aboutModalOverlay = document.getElementById("about-modal-overlay");
+    const popupToast = document.getElementById("popup-toast");
+    const themeLabel = document.getElementById("theme-label");
+
+    const adjustBarBtn = document.getElementById("adjust-bar-btn");
+    const adjustPopup = document.getElementById("adjust-popup");
+    const previewToggleBtn = document.getElementById("preview-toggle-btn");
+
+    const a4Page = document.getElementById("a4-page");
+    const itemLogo = document.getElementById("item-logo");
+    const logoImg = document.getElementById("logo-img");
+    const guidesSvg = document.getElementById("guides-svg");
+    const guideLabels = document.getElementById("guide-labels");
+    const viewport = document.getElementById("canvas-viewport");
+    const scaleBox = document.getElementById("canvas-scale-box");
+
+    const selectedName = document.getElementById("selected-name");
+    const ctrlReset = document.getElementById("ctrl-reset");
+    const ctrlFont = document.getElementById("ctrl-font");
+    const ctrlSize = document.getElementById("ctrl-size");
+    const ctrlBold = document.getElementById("ctrl-bold");
+    const ctrlItalic = document.getElementById("ctrl-italic");
+    const ctrlUnderline = document.getElementById("ctrl-underline");
+    const ctrlAlignLeft = document.getElementById("ctrl-align-left");
+    const ctrlAlignCenter = document.getElementById("ctrl-align-center");
+    const ctrlAlignRight = document.getElementById("ctrl-align-right");
+    const ctrlLineHeight = document.getElementById("ctrl-line-height");
+    const ctrlLineHeightVal = document.getElementById("ctrl-line-height-val");
+    const ctrlColor = document.getElementById("ctrl-color");
+    const ctrlWidth = document.getElementById("ctrl-width");
+    const ctrlHeight = document.getElementById("ctrl-height");
+
+    let selectedItem = null;
+    let currentScale = 1;
+    let toastTimer = null;
+
+    // Auto-expand textarea height only when text exceeds current box (no manual resize)
+    function autoResizeTextarea(el) {
+      el.style.height = "auto";
+      const border = el.offsetHeight - el.clientHeight;
+      el.style.height = `${el.scrollHeight + border}px`;
+    }
+
+    const autoGrowTextareas = document.querySelectorAll(".field textarea");
+    autoGrowTextareas.forEach((ta) => {
+      autoResizeTextarea(ta);
+      ta.addEventListener("input", () => autoResizeTextarea(ta));
+    });
+
+    function getItemSize(item) {
+      const w = item.offsetWidth || parseFloat(item.style.width) || 0;
+      const h = item.offsetHeight || parseFloat(item.style.height) || 0;
+      return { w: Math.round(w), h: Math.round(h) };
+    }
+
+    function updateItemDims(item) {
+      if (!item) return;
+      const { w, h } = getItemSize(item);
+      const dimX = item.querySelector(".dim-x");
+      const dimY = item.querySelector(".dim-y");
+      if (dimX) dimX.textContent = `${w}px`;
+      if (dimY) dimY.textContent = `${h}px`;
+    }
+
+    document.querySelectorAll(".item").forEach((item) => {
+      const dimX = document.createElement("span");
+      dimX.className = "dim-reading dim-x";
+      const dimY = document.createElement("span");
+      dimY.className = "dim-reading dim-y";
+      item.appendChild(dimX);
+      item.appendChild(dimY);
+      updateItemDims(item);
+    });
+
+    // Save initial default layout & styles for Reset button
+    const itemDefaults = {};
+    document.querySelectorAll(".item").forEach((item) => {
+      const textEl = item.querySelector(".item-text");
+      itemDefaults[item.id] = {
+        left: item.style.left,
+        top: item.style.top,
+        width: item.style.width,
+        height: item.style.height,
+        fontFamily: "'Times New Roman', Georgia, serif",
+        fontSize: textEl ? textEl.style.fontSize : "",
+        fontWeight: textEl ? textEl.style.fontWeight : "",
+        fontStyle: "normal",
+        textDecoration: "none",
+        textAlign: "center",
+        lineHeight: "1.3",
+        color: "#111111"
+      };
+    });
+
+    // Auto-fit logo box to natural aspect ratio of logo.png
+    function fitLogoBoxToNaturalRatio() {
+      if (!logoImg.naturalWidth || !logoImg.naturalHeight) return;
+      const ratio = logoImg.naturalWidth / logoImg.naturalHeight;
+      const maxH = 270;
+      const maxW = 300;
+      let w = maxH * ratio;
+      let h = maxH;
+      if (w > maxW) {
+        w = maxW;
+        h = maxW / ratio;
+      }
+      const boxW = Math.round(w) + 8;
+      const boxH = Math.round(h) + 8;
+      const centeredLeft = Math.round((PAGE_W - boxW) / 2);
+
+      itemLogo.style.width = `${boxW}px`;
+      itemLogo.style.height = `${boxH}px`;
+      itemLogo.style.left = `${centeredLeft}px`;
+      updateItemDims(itemLogo);
+
+      itemDefaults["item-logo"].width = `${boxW}px`;
+      itemDefaults["item-logo"].height = `${boxH}px`;
+      itemDefaults["item-logo"].left = `${centeredLeft}px`;
+    }
+
+    logoImg.addEventListener("load", fitLogoBoxToNaturalRatio);
+    if (logoImg.complete && logoImg.naturalWidth) {
+      fitLogoBoxToNaturalRatio();
+    }
+
+    // Toggle PREVIEW (Open by default on mobile & laptop)
+    function togglePreview() {
+      const isOpening = viewport.classList.contains("hidden");
+      viewport.classList.toggle("hidden", !isOpening);
+      previewToggleBtn.classList.toggle("open", isOpening);
+      if (isOpening) {
+        fitCanvas();
+        document.querySelectorAll(".item").forEach(updateItemDims);
+      }
+    }
+
+    // Dark / Light Mode Switch (Dark by default)
+    function toggleTheme() {
+      const isDark = document.body.classList.toggle("dark-mode");
+      themeLabel.textContent = isDark ? "Dark" : "Light";
+    }
+
+    // Edit Selected Item Pop-up Toggle (OFF by default)
+    function toggleAdjustPopup(forceState) {
+      const isOpen = typeof forceState === "boolean"
+        ? forceState
+        : !adjustPopup.classList.contains("open");
+      adjustPopup.classList.toggle("open", isOpen);
+      adjustBarBtn.classList.toggle("open", isOpen);
+    }
+
+    // Menu Bar & Centered About Pop-up
+    function openMenu() {
+      menuDrawer.classList.add("open");
+      menuOverlay.classList.add("open");
+    }
+    function closeMenu() {
+      menuDrawer.classList.remove("open");
+      menuOverlay.classList.remove("open");
+    }
+    function openAbout() {
+      aboutModalOverlay.classList.add("open");
+    }
+    function closeAboutAndMenu() {
+      aboutModalOverlay.classList.remove("open");
+      closeMenu();
+    }
+
+    document.getElementById("menu-open-btn").addEventListener("click", openMenu);
+    document.getElementById("menu-close-btn").addEventListener("click", closeMenu);
+    menuOverlay.addEventListener("click", closeMenu);
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeAboutAndMenu();
+    });
+
+    // Short Pop-up Toast
+    function showPopup(message) {
+      popupToast.textContent = message;
+      popupToast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        popupToast.classList.remove("show");
+      }, 2600);
+    }
+
+    // Mode Switcher
+    function setMode(mode) {
+      const box = document.querySelector(".adjust-wrap");
+      const view = document.querySelector(".preview-column");
+      if (mode === "edit") {
+        document.getElementById("edit-panel").appendChild(box);
+        document.getElementById("edit-section").appendChild(view);
+        toggleAdjustPopup(true);
+      } else {
+        const row = document.querySelector(".download-row");
+        row.parentNode.insertBefore(box, row);
+        document.getElementById("semi-section").appendChild(view);
+      }
+      const isSemi = mode === "semi";
+      document.getElementById("btn-semi").classList.toggle("active", isSemi);
+      document.getElementById("btn-edit").classList.toggle("active", !isSemi);
+      document.getElementById("semi-section").classList.toggle("hidden", !isSemi);
+      document.getElementById("edit-section").classList.toggle("hidden", isSemi);
+      fitCanvas();
+    }
+
+    const defaultExamples = {
+      institute: "Institute of Management Studies (IMS)\nSage University, Indore",
+      subject: "Subject Name",
+      program: "Submitted for fulfilment of BBA 1st Semester\nProgram Curriculum"
+    };
+
+    // P 2 Paste Toggle (Institute & Program)
+    function toggleExample(key) {
+      const input = document.getElementById(`in-${key}`);
+      const btn = document.getElementById(`fill-${key}-btn`);
+      const example = defaultExamples[key];
+
+      if (input.value.trim() === "") {
+        input.value = example;
+        input.dispatchEvent(new Event("input"));
+        btn.textContent = "✓ P 2 Paste";
+      } else if (input.value === example) {
+        input.value = "";
+        input.dispatchEvent(new Event("input"));
+        btn.textContent = "P 2 Paste";
+      } else {
+        showPopup("First clear the text box, then only it will work.");
+      }
+    }
+
+    // Cube "P" Button Toggle (Submitted To & Submitted By)
+    const footerHeadings = {
+      to: "Submitted To",
+      by: "Submitted By"
+    };
+
+    function toggleFooterPaste(key) {
+      const input = document.getElementById(`in-${key}`);
+      const btn = document.getElementById(`fill-${key}-btn`);
+      const heading = footerHeadings[key];
+
+      if (input.value.trim() === "") {
+        input.value = heading;
+        input.dispatchEvent(new Event("input"));
+        btn.textContent = "✓";
+      } else if (input.value.trim() === heading) {
+        input.value = "";
+        input.dispatchEvent(new Event("input"));
+        btn.textContent = "P";
+      } else {
+        showPopup("First clear the text box, then only it will work.");
+      }
+    }
+
+    // Bind Simple Inputs (Gray default text -> Black typed text)
+    const simpleBindings = [
+      { key: "institute", input: document.getElementById("in-institute"), out: document.getElementById("out-institute"), def: defaultExamples.institute },
+      { key: "subject", input: document.getElementById("in-subject"), out: document.getElementById("out-subject"), def: defaultExamples.subject },
+      { key: "program", input: document.getElementById("in-program"), out: document.getElementById("out-program"), def: defaultExamples.program }
+    ];
+
+    simpleBindings.forEach(({ key, input, out, def }) => {
+      input.addEventListener("input", () => {
+        const pasteBtn = document.getElementById(`fill-${key}-btn`);
+        if (input.value.trim() === "") {
+          out.textContent = def;
+          out.classList.add("is-placeholder");
+          if (pasteBtn) pasteBtn.textContent = "P 2 Paste";
+        } else {
+          out.textContent = input.value;
+          out.classList.remove("is-placeholder");
+          if (pasteBtn) pasteBtn.textContent = input.value === def ? "✓ P 2 Paste" : "P 2 Paste";
+        }
+      });
+    });
+
+    // Bind Submitted To & Submitted By (Separate Heading Box + Separate Name Box)
+    const footerBindings = [
+      {
+        key: "to",
+        input: document.getElementById("in-to"),
+        labelOut: document.getElementById("out-to-label"),
+        nameOut: document.getElementById("out-to-name"),
+        heading: "Submitted To",
+        def: "Marut Sir"
+      },
+      {
+        key: "by",
+        input: document.getElementById("in-by"),
+        labelOut: document.getElementById("out-by-label"),
+        nameOut: document.getElementById("out-by-name"),
+        heading: "Submitted By",
+        def: "Your Name"
+      }
+    ];
+
+    footerBindings.forEach(({ key, input, labelOut, nameOut, heading, def }) => {
+      input.addEventListener("input", () => {
+        const cubeBtn = document.getElementById(`fill-${key}-btn`);
+        const trimmed = input.value.trim();
+
+        if (trimmed === "") {
+          labelOut.classList.add("is-placeholder");
+          nameOut.textContent = def;
+          nameOut.classList.add("is-placeholder");
+          if (cubeBtn) cubeBtn.textContent = "P";
+        } else if (trimmed.toLowerCase() === heading.toLowerCase()) {
+          // Only heading appears; name stays blank
+          labelOut.classList.remove("is-placeholder");
+          nameOut.textContent = "";
+          nameOut.classList.add("is-placeholder");
+          if (cubeBtn) cubeBtn.textContent = "✓";
+        } else {
+          labelOut.classList.remove("is-placeholder");
+          nameOut.textContent = input.value;
+          nameOut.classList.remove("is-placeholder");
+          if (cubeBtn) cubeBtn.textContent = "P";
+        }
+      });
+    });
+
+    // Helper: sync Left / Center / Right alignment button highlight
+    function syncAlignButtons(align) {
+      ctrlAlignLeft.classList.toggle("active", align === "left");
+      ctrlAlignCenter.classList.toggle("active", align === "center");
+      ctrlAlignRight.classList.toggle("active", align === "right");
+    }
+
+    // Apply Canva-style text alignment (Left / Center / Right) inside selected box
+    function setTextAlign(align) {
+      if (!selectedItem) return;
+      const textEl = selectedItem.querySelector(".item-text");
+      if (!textEl) return;
+
+      textEl.style.textAlign = align;
+      textEl.dataset.align = align;
+
+      if (textEl.id === "out-subject") {
+        textEl.style.justifyContent =
+          align === "left" ? "flex-start" : align === "right" ? "flex-end" : "center";
+      }
+
+      syncAlignButtons(align);
+    }
+
+    // Custom Text Boxes
+    const customField = document.getElementById("custom-text-field");
+    const customInput = document.getElementById("in-custom");
+    let textBoxCount = 0;
+
+    function addTextBox() {
+      if (viewport.classList.contains("hidden")) togglePreview();
+
+      textBoxCount += 1;
+      const shift = ((textBoxCount - 1) % 8) * 24;
+      const item = document.createElement("div");
+      item.className = "item";
+      item.id = `item-custom-${textBoxCount}`;
+      item.dataset.label = `Text Box ${textBoxCount}`;
+      item.dataset.custom = "true";
+      Object.assign(item.style, { left: `${197 + shift}px`, top: `${828 - shift}px`, width: "400px", height: "60px" });
+      item.innerHTML =
+        '<div class="item-text is-placeholder" style="font-size: 30px; font-weight: 400; line-height: 1.3;">Your text</div>' +
+        '<div class="resize-handle"></div>' +
+        '<span class="dim-reading dim-x"></span><span class="dim-reading dim-y"></span>';
+      a4Page.appendChild(item);
+
+      itemDefaults[item.id] = {
+        left: item.style.left, top: item.style.top, width: item.style.width, height: item.style.height,
+        fontFamily: "'Times New Roman', Georgia, serif", fontSize: "30px", fontWeight: "400",
+        fontStyle: "normal", textDecoration: "none", textAlign: "center", lineHeight: "1.3", color: "#111111"
+      };
+
+      bindItem(item);
+      selectItem(item);
+      customInput.focus({ preventScroll: true });
+    }
+
+    function removeTextBox() {
+      if (!selectedItem || !selectedItem.dataset.custom) return;
+      delete itemDefaults[selectedItem.id];
+      selectedItem.remove();
+      selectItem(null);
+    }
+
+    function syncCustomField(item) {
+      const isCustom = Boolean(item && item.dataset.custom);
+      customField.style.display = isCustom ? "" : "none";
+      if (!isCustom) return;
+      const textEl = item.querySelector(".item-text");
+      customInput.value = textEl.classList.contains("is-placeholder") ? "" : textEl.textContent;
+      autoResizeTextarea(customInput);
+    }
+
+    customInput.addEventListener("input", () => {
+      if (!selectedItem || !selectedItem.dataset.custom) return;
+      const textEl = selectedItem.querySelector(".item-text");
+      const empty = customInput.value.trim() === "";
+      textEl.textContent = empty ? "Your text" : customInput.value;
+      textEl.classList.toggle("is-placeholder", empty);
+    });
+
+    // Select Item & Sync Controls
+    function selectItem(item) {
+      document.querySelectorAll(".item").forEach((el) => el.classList.remove("selected"));
+      selectedItem = item;
+      ctrlReset.disabled = !item;
+      syncCustomField(item);
+
+      if (!item) {
+        selectedName.textContent = "Tap any item on page";
+        syncAlignButtons("");
+        return;
+      }
+
+      item.classList.add("selected");
+      selectedName.textContent = item.dataset.label;
+
+      const { w, h } = getItemSize(item);
+      ctrlWidth.value = w;
+      ctrlHeight.value = h;
+      updateItemDims(item);
+
+      const textEl = item.querySelector(".item-text");
+      const isText = Boolean(textEl);
+
+      ctrlFont.disabled = !isText;
+      ctrlSize.disabled = !isText;
+      ctrlBold.disabled = !isText;
+      ctrlItalic.disabled = !isText;
+      ctrlUnderline.disabled = !isText;
+      ctrlAlignLeft.disabled = !isText;
+      ctrlAlignCenter.disabled = !isText;
+      ctrlAlignRight.disabled = !isText;
+      ctrlLineHeight.disabled = !isText;
+      ctrlColor.disabled = !isText;
+
+      if (isText) {
+        const cs = window.getComputedStyle(textEl);
+        ctrlFont.value = textEl.dataset.font || "'Times New Roman', Georgia, serif";
+        ctrlSize.value = parseInt(cs.fontSize, 10) || 30;
+        ctrlBold.classList.toggle("active", parseInt(cs.fontWeight, 10) >= 600);
+        ctrlItalic.classList.toggle("active", cs.fontStyle === "italic");
+        ctrlUnderline.classList.toggle("active", cs.textDecorationLine.includes("underline"));
+        ctrlColor.value = textEl.dataset.color || "#111111";
+        syncAlignButtons(textEl.dataset.align || "center");
+
+        const lh = textEl.dataset.lineHeight || "1.3";
+        ctrlLineHeight.value = lh;
+        ctrlLineHeightVal.textContent = lh;
+      } else {
+        ctrlBold.classList.remove("active");
+        ctrlItalic.classList.remove("active");
+        ctrlUnderline.classList.remove("active");
+        syncAlignButtons("");
+      }
+    }
+
+    // Reset Currently Selected Item
+    function resetSelectedItem() {
+      if (!selectedItem) return;
+      const def = itemDefaults[selectedItem.id];
+      if (!def) return;
+
+      selectedItem.style.left = def.left;
+      selectedItem.style.top = def.top;
+      selectedItem.style.width = def.width;
+      selectedItem.style.height = def.height;
+
+      const textEl = selectedItem.querySelector(".item-text");
+      if (textEl) {
+        textEl.style.fontFamily = def.fontFamily;
+        textEl.dataset.font = def.fontFamily;
+        textEl.style.fontSize = def.fontSize;
+        textEl.style.fontWeight = def.fontWeight;
+        textEl.style.fontStyle = def.fontStyle;
+        textEl.style.textDecoration = def.textDecoration;
+        textEl.style.textAlign = def.textAlign;
+        textEl.dataset.align = def.textAlign;
+        textEl.style.lineHeight = def.lineHeight;
+        textEl.dataset.lineHeight = def.lineHeight;
+        if (textEl.id === "out-subject") {
+          textEl.style.justifyContent = "center";
+        }
+        textEl.style.color = def.color;
+        textEl.dataset.color = def.color;
+
+        const linkedInputId = selectedItem.dataset.input;
+        if (linkedInputId) {
+          const linkedInput = document.getElementById(linkedInputId);
+          if (linkedInput) {
+            const val = linkedInput.value.trim();
+            const role = selectedItem.dataset.footerRole;
+            if (val === "") {
+              textEl.classList.add("is-placeholder");
+            } else if (role === "name" && (val.toLowerCase() === "submitted to" || val.toLowerCase() === "submitted by")) {
+              textEl.classList.add("is-placeholder");
+            }
+          }
+        }
+      }
+
+      updateItemDims(selectedItem);
+      selectItem(selectedItem);
+    }
+
+    a4Page.addEventListener("pointerdown", (e) => {
+      if (e.target === a4Page) selectItem(null);
+    });
+
+    // ---------- CANVA-STYLE SVG DOTTED ALIGNMENT GUIDES ----------
+    function clearGuides() {
+      guidesSvg.innerHTML = "";
+      guideLabels.innerHTML = "";
+    }
+
+    function addSvgDottedLine(x1, y1, x2, y2, isCenter) {
+      const line = document.createElementNS(SVG_NS, "line");
+      line.setAttribute("x1", x1);
+      line.setAttribute("y1", y1);
+      line.setAttribute("x2", x2);
+      line.setAttribute("y2", y2);
+      line.setAttribute("stroke", isCenter ? "#00b8d4" : "#ff2e97");
+      line.setAttribute("stroke-width", "2");
+      line.setAttribute("stroke-dasharray", isCenter ? "6 5" : "4 4");
+      line.setAttribute("vector-effect", "non-scaling-stroke");
+      guidesSvg.appendChild(line);
+    }
+
+    function addGuidePill(text, x, y, isCenter) {
+      const pill = document.createElement("div");
+      pill.className = "guide-pill" + (isCenter ? " center-pill" : "");
+      pill.textContent = text;
+      pill.style.left = `${Math.max(45, Math.min(PAGE_W - 45, x))}px`;
+      pill.style.top = `${Math.max(10, Math.min(PAGE_H - 32, y))}px`;
+      guideLabels.appendChild(pill);
+    }
+
+    function getOtherBoxes(excludeItem) {
+      return Array.from(document.querySelectorAll("#a4-page .item"))
+        .filter((el) => el !== excludeItem)
+        .map((el) => {
+          const l = parseFloat(el.style.left) || el.offsetLeft;
+          const t = parseFloat(el.style.top) || el.offsetTop;
+          const w = el.offsetWidth;
+          const h = el.offsetHeight;
+          return { l, t, r: l + w, b: t + h, cx: l + w / 2, cy: t + h / 2 };
+        });
+    }
+
+    function snapAndDrawGuides(draggedItem, rawLeft, rawTop) {
+      const w = draggedItem.offsetWidth;
+      const h = draggedItem.offsetHeight;
+      const others = getOtherBoxes(draggedItem);
+
+      const vTargets = [{ pos: PAGE_W / 2, isPageCenter: true }];
+      const hTargets = [{ pos: PAGE_H / 2, isPageCenter: true }];
+
+      others.forEach((box) => {
+        vTargets.push(
+          { pos: box.l, isPageCenter: false, box },
+          { pos: box.cx, isPageCenter: false, box },
+          { pos: box.r, isPageCenter: false, box }
+        );
+        hTargets.push(
+          { pos: box.t, isPageCenter: false, box },
+          { pos: box.cy, isPageCenter: false, box },
+          { pos: box.b, isPageCenter: false, box }
+        );
+      });
+
+      let snappedLeft = rawLeft;
+      let bestDx = SNAP_THRESHOLD + 1;
+      [0, w / 2, w].forEach((offset) => {
+        vTargets.forEach((target) => {
+          const dist = Math.abs(rawLeft + offset - target.pos);
+          if (dist < bestDx) {
+            bestDx = dist;
+            snappedLeft = target.pos - offset;
+          }
+        });
+      });
+
+      let snappedTop = rawTop;
+      let bestDy = SNAP_THRESHOLD + 1;
+      [0, h / 2, h].forEach((offset) => {
+        hTargets.forEach((target) => {
+          const dist = Math.abs(rawTop + offset - target.pos);
+          if (dist < bestDy) {
+            bestDy = dist;
+            snappedTop = target.pos - offset;
+          }
+        });
+      });
+
+      clearGuides();
+      const myL = snappedLeft;
+      const myR = snappedLeft + w;
+      const myCX = snappedLeft + w / 2;
+      const myT = snappedTop;
+      const myB = snappedTop + h;
+      const myCY = snappedTop + h / 2;
+
+      const drawnV = new Set();
+      const drawnH = new Set();
+
+      if (Math.abs(myCX - PAGE_W / 2) <= 1) {
+        addSvgDottedLine(PAGE_W / 2, 0, PAGE_W / 2, PAGE_H, true);
+        addGuidePill("Center", PAGE_W / 2, myT - 30, true);
+        drawnV.add(Math.round(PAGE_W / 2));
+      }
+
+      if (Math.abs(myCY - PAGE_H / 2) <= 1) {
+        addSvgDottedLine(0, PAGE_H / 2, PAGE_W, PAGE_H / 2, true);
+        addGuidePill("Middle", myL + w / 2, PAGE_H / 2 - 28, true);
+        drawnH.add(Math.round(PAGE_H / 2));
+      }
+
+      vTargets.forEach((target) => {
+        if (target.isPageCenter) return;
+        const pos = target.pos;
+        const hit = [myL, myCX, myR].some((x) => Math.abs(x - pos) <= 1);
+        const key = Math.round(pos);
+        if (hit && !drawnV.has(key)) {
+          drawnV.add(key);
+          const yStart = Math.min(myT, target.box.t) - 18;
+          const yEnd = Math.max(myB, target.box.b) + 18;
+          addSvgDottedLine(pos, Math.max(0, yStart), pos, Math.min(PAGE_H, yEnd), false);
+        }
+      });
+
+      hTargets.forEach((target) => {
+        if (target.isPageCenter) return;
+        const pos = target.pos;
+        const hit = [myT, myCY, myB].some((y) => Math.abs(y - pos) <= 1);
+        const key = Math.round(pos);
+        if (hit && !drawnH.has(key)) {
+          drawnH.add(key);
+          const xStart = Math.min(myL, target.box.l) - 18;
+          const xEnd = Math.max(myR, target.box.r) + 18;
+          addSvgDottedLine(Math.max(0, xStart), pos, Math.min(PAGE_W, xEnd), pos, false);
+        }
+      });
+
+      return { left: Math.round(snappedLeft), top: Math.round(snappedTop) };
+    }
+
+    function drawResizeGuides(item) {
+      const l = parseFloat(item.style.left) || item.offsetLeft;
+      const t = parseFloat(item.style.top) || item.offsetTop;
+      const w = item.offsetWidth;
+      const h = item.offsetHeight;
+      const r = l + w;
+      const b = t + h;
+      const cx = l + w / 2;
+      const cy = t + h / 2;
+      const others = getOtherBoxes(item);
+
+      clearGuides();
+
+      if (Math.abs(cx - PAGE_W / 2) <= 2) {
+        addSvgDottedLine(PAGE_W / 2, 0, PAGE_W / 2, PAGE_H, true);
+        addGuidePill("Center", PAGE_W / 2, t - 30, true);
+      }
+      if (Math.abs(cy - PAGE_H / 2) <= 2) {
+        addSvgDottedLine(0, PAGE_H / 2, PAGE_W, PAGE_H / 2, true);
+      }
+
+      others.forEach((box) => {
+        [box.l, box.cx, box.r].forEach((pos) => {
+          if (Math.abs(r - pos) <= 2 || Math.abs(cx - pos) <= 2) {
+            addSvgDottedLine(pos, Math.min(t, box.t) - 14, pos, Math.max(b, box.b) + 14, false);
+          }
+        });
+        [box.t, box.cy, box.b].forEach((pos) => {
+          if (Math.abs(b - pos) <= 2 || Math.abs(cy - pos) <= 2) {
+            addSvgDottedLine(Math.min(l, box.l) - 14, pos, Math.max(r, box.r) + 14, pos, false);
+          }
+        });
+      });
+    }
+
+    // Drag & Resize
+    function bindItem(item) {
+      item.addEventListener("pointerdown", (e) => {
+        if (e.target.classList.contains("resize-handle")) return;
+        e.preventDefault();
+        selectItem(item);
+        if (item.setPointerCapture) item.setPointerCapture(e.pointerId);
+
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const origLeft = parseFloat(item.style.left) || item.offsetLeft;
+        const origTop = parseFloat(item.style.top) || item.offsetTop;
+
+        snapAndDrawGuides(item, origLeft, origTop);
+
+        function onMove(ev) {
+          const dx = (ev.clientX - startX) / currentScale;
+          const dy = (ev.clientY - startY) / currentScale;
+          const snapped = snapAndDrawGuides(item, origLeft + dx, origTop + dy);
+          item.style.left = `${snapped.left}px`;
+          item.style.top = `${snapped.top}px`;
+        }
+
+        function onUp() {
+          clearGuides();
+          window.removeEventListener("pointermove", onMove);
+          window.removeEventListener("pointerup", onUp);
+          window.removeEventListener("pointercancel", onUp);
+        }
+
+        window.addEventListener("pointermove", onMove);
+        window.addEventListener("pointerup", onUp);
+        window.addEventListener("pointercancel", onUp);
+      });
+
+      const handle = item.querySelector(".resize-handle");
+      handle.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        selectItem(item);
+        item.classList.add("resizing");
+        updateItemDims(item);
+        if (handle.setPointerCapture) handle.setPointerCapture(e.pointerId);
+
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const startW = item.offsetWidth;
+        const startH = item.offsetHeight;
+
+        function onResize(ev) {
+          const dx = (ev.clientX - startX) / currentScale;
+          const dy = (ev.clientY - startY) / currentScale;
+          const newW = Math.max(50, Math.min(780, Math.round(startW + dx)));
+          const newH = Math.max(30, Math.min(1080, Math.round(startH + dy)));
+          item.style.width = `${newW}px`;
+          item.style.height = `${newH}px`;
+          ctrlWidth.value = newW;
+          ctrlHeight.value = newH;
+          updateItemDims(item);
+          drawResizeGuides(item);
+        }
+
+        function onStop() {
+          item.classList.remove("resizing");
+          clearGuides();
+          window.removeEventListener("pointermove", onResize);
+          window.removeEventListener("pointerup", onStop);
+          window.removeEventListener("pointercancel", onStop);
+        }
+
+        window.addEventListener("pointermove", onResize);
+        window.addEventListener("pointerup", onStop);
+        window.addEventListener("pointercancel", onStop);
+      });
+    }
+
+    document.querySelectorAll("#a4-page .item").forEach(bindItem);
+
+    // Style Control Listeners
+    ctrlFont.addEventListener("change", () => {
+      if (!selectedItem) return;
+      const textEl = selectedItem.querySelector(".item-text");
+      if (textEl) {
+        textEl.style.fontFamily = ctrlFont.value;
+        textEl.dataset.font = ctrlFont.value;
+      }
+    });
+
+    ctrlSize.addEventListener("input", () => {
+      if (!selectedItem) return;
+      const textEl = selectedItem.querySelector(".item-text");
+      if (textEl) textEl.style.fontSize = `${ctrlSize.value}px`;
+    });
+
+    ctrlLineHeight.addEventListener("input", () => {
+      if (!selectedItem) return;
+      const textEl = selectedItem.querySelector(".item-text");
+      if (textEl) {
+        textEl.style.lineHeight = ctrlLineHeight.value;
+        textEl.dataset.lineHeight = ctrlLineHeight.value;
+        ctrlLineHeightVal.textContent = ctrlLineHeight.value;
+      }
+    });
+
+    function toggleFontStyle(type) {
+      if (!selectedItem) return;
+      const textEl = selectedItem.querySelector(".item-text");
+      if (!textEl) return;
+
+      const cs = window.getComputedStyle(textEl);
+      if (type === "bold") {
+        const isBold = parseInt(cs.fontWeight, 10) >= 600;
+        textEl.style.fontWeight = isBold ? "400" : "700";
+        ctrlBold.classList.toggle("active", !isBold);
+      } else if (type === "italic") {
+        const isItalic = cs.fontStyle === "italic";
+        textEl.style.fontStyle = isItalic ? "normal" : "italic";
+        ctrlItalic.classList.toggle("active", !isItalic);
+      } else if (type === "underline") {
+        const isUnder = cs.textDecorationLine.includes("underline");
+        textEl.style.textDecoration = isUnder ? "none" : "underline";
+        ctrlUnderline.classList.toggle("active", !isUnder);
+      }
+    }
+
+    ctrlColor.addEventListener("input", () => {
+      if (!selectedItem) return;
+      const textEl = selectedItem.querySelector(".item-text");
+      if (!textEl) return;
+      textEl.dataset.color = ctrlColor.value;
+      textEl.style.color = ctrlColor.value;
+    });
+
+    ctrlWidth.addEventListener("input", () => {
+      if (!selectedItem) return;
+      selectedItem.style.width = `${ctrlWidth.value}px`;
+      updateItemDims(selectedItem);
+    });
+
+    ctrlHeight.addEventListener("input", () => {
+      if (!selectedItem) return;
+      selectedItem.style.height = `${ctrlHeight.value}px`;
+      updateItemDims(selectedItem);
+    });
+
+    // ---------- OFF-SCREEN CLEAN CAPTURE (ZERO ZOOM / ZERO FLICKER) ----------
+    async function captureCleanA4() {
+      const offscreenWrap = document.createElement("div");
+      offscreenWrap.style.position = "fixed";
+      offscreenWrap.style.left = "-99999px";
+      offscreenWrap.style.top = "0";
+      offscreenWrap.style.width = `${PAGE_W}px`;
+      offscreenWrap.style.height = `${PAGE_H}px`;
+      offscreenWrap.style.pointerEvents = "none";
+      offscreenWrap.style.zIndex = "-1";
+
+      const clone = a4Page.cloneNode(true);
+      clone.removeAttribute("id");
+      clone.className = "a4-export-clone exporting";
+      clone.style.transform = "none";
+      clone.style.border = "none";
+      clone.style.boxShadow = "none";
+      clone.style.margin = "0";
+
+      clone.querySelectorAll(".item").forEach((el) => {
+        el.classList.remove("selected", "resizing");
+      });
+      const cloneSvg = clone.querySelector("#guides-svg");
+      const cloneLabels = clone.querySelector("#guide-labels");
+      if (cloneSvg) cloneSvg.remove();
+      if (cloneLabels) cloneLabels.remove();
+
+      const cloneLogoBox = clone.querySelector(".logo-item-box");
+      const cloneLogoImg = clone.querySelector(".logo-img-el");
+      if (cloneLogoBox && cloneLogoImg && logoImg.style.display !== "none" && logoImg.naturalWidth && logoImg.naturalHeight) {
+        const availW = (parseFloat(cloneLogoBox.style.width) || 280) - 8;
+        const availH = (parseFloat(cloneLogoBox.style.height) || 280) - 8;
+        const ratio = logoImg.naturalWidth / logoImg.naturalHeight;
+        let renderW = availW;
+        let renderH = availW / ratio;
+        if (renderH > availH) {
+          renderH = availH;
+          renderW = availH * ratio;
+        }
+        cloneLogoImg.style.width = `${Math.round(renderW)}px`;
+        cloneLogoImg.style.height = `${Math.round(renderH)}px`;
+      }
+
+      offscreenWrap.appendChild(clone);
+      document.body.appendChild(offscreenWrap);
+
+      try {
+        return await html2canvas(clone, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: "#ffffff",
+          width: PAGE_W,
+          height: PAGE_H
+        });
+      } finally {
+        offscreenWrap.remove();
+      }
+    }
+
+    async function downloadAsImage() {
+      if (typeof html2canvas === "undefined") {
+        showPopup("Internet is needed once to load image download.");
+        return;
+      }
+      try {
+        const canvas = await captureCleanA4();
+        const link = document.createElement("a");
+        link.download = `${DEFAULT_FILE_NAME}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      } catch (err) {
+        showPopup("Open with VS Code Live Server to download with logo.");
+      }
+    }
+
+    async function downloadAsPDF() {
+      if (typeof html2canvas === "undefined" || !window.jspdf) {
+        document.title = DEFAULT_FILE_NAME;
+        window.print();
+        return;
+      }
+      try {
+        const canvas = await captureCleanA4();
+        const imgData = canvas.toDataURL("image/png");
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({
+          orientation: "portrait",
+          unit: "mm",
+          format: "a4"
+        });
+        pdf.addImage(imgData, "PNG", 0, 0, 210, 297);
+        pdf.save(`${DEFAULT_FILE_NAME}.pdf`);
+      } catch (err) {
+        document.title = DEFAULT_FILE_NAME;
+        window.print();
+      }
+    }
+
+    // Auto-fit A4 canvas cleanly inside both Mobile & Laptop widths
+    function fitCanvas() {
+      if (viewport.classList.contains("hidden")) return;
+      const avail = viewport.clientWidth;
+      if (!avail) return;
+      currentScale = Math.min(1, avail / PAGE_OUTER_W);
+      a4Page.style.transform = `scale(${currentScale})`;
+      scaleBox.style.width = `${Math.floor(PAGE_OUTER_W * currentScale)}px`;
+      scaleBox.style.height = `${Math.floor(PAGE_OUTER_H * currentScale)}px`;
+    }
+
+    window.addEventListener("resize", () => {
+      fitCanvas();
+      autoGrowTextareas.forEach(autoResizeTextarea);
+    });
+    fitCanvas();
+  </script>
+<style>
+#edit-panel .popup-head, #semi-section .logo-tool { display: none !important; }
+</style>
+<script>
+document.getElementById("add-textbox-btn").insertAdjacentHTML("afterend",
+  '<button type="button" class="style-btn logo-tool" id="add-logo-btn">+ Add Logo</button>' +
+  '<button type="button" class="style-btn logo-tool" id="del-logo-btn" style="display:none">Delete photo</button>' +
+  '<input type="file" id="logo-file" accept="image/*" hidden>');
+const logoFile = document.getElementById("logo-file");
+const delLogo = document.getElementById("del-logo-btn");
+const baseSelect = selectItem;
+selectItem = function (item) {
+  baseSelect(item);
+  delLogo.style.display = item && item.dataset.photo ? "" : "none";
+};
+document.getElementById("add-logo-btn").onclick = () => logoFile.click();
+delLogo.onclick = () => { selectedItem.remove(); selectItem(null); };
+let photoCount = 0;
+logoFile.onchange = () => {
+  const file = logoFile.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    if (viewport.classList.contains("hidden")) togglePreview();
+    const item = document.createElement("div");
+    item.className = "item";
+    item.id = "item-photo-" + (++photoCount);
+    item.dataset.label = "Photo " + photoCount;
+    item.dataset.photo = "true";
+    item.style.cssText = "left:297px;top:461px;width:200px;height:200px";
+    item.innerHTML = '<div style="width:100%;height:100%;background:center/contain no-repeat"></div>' +
+      '<div class="resize-handle"></div><span class="dim-reading dim-x"></span><span class="dim-reading dim-y"></span>';
+    item.firstChild.style.backgroundImage = "url(" + reader.result + ")";
+    a4Page.appendChild(item);
+    bindItem(item);
+    selectItem(item);
+  };
+  reader.readAsDataURL(file);
+  logoFile.value = "";
+};
+</script>
+<style>
+.del-x { display: none; position: absolute; left: -22px; top: -22px; width: 44px; height: 44px;
+  border: 0; border-radius: 50%; background: #ef4444; color: #fff; font-size: 30px;
+  line-height: 44px; padding: 0; z-index: 50; cursor: pointer; }
+#edit-section .item.selected .del-x { display: block; }
+</style>
+<script>
+const selectBeforeCross = selectItem;
+selectItem = function (item) {
+  selectBeforeCross(item);
+  if (item && !item.querySelector(".del-x"))
+    item.insertAdjacentHTML("beforeend", '<button type="button" class="del-x">&times;</button>');
+};
+a4Page.addEventListener("pointerdown", (e) => {
+  if (!e.target.classList.contains("del-x")) return;
+  e.preventDefault();
+  e.stopPropagation();
+  e.target.parentElement.remove();
+  selectItem(null);
+}, true);
+</script>
+<script>
+const addBox = document.createElement("div");
+addBox.id = "add-box";
+addBox.className = "adjust-popup open";
+addBox.style.marginBottom = "14px";
+const addParts = ["add-textbox-btn", "add-logo-btn", "del-logo-btn", "logo-file", "custom-text-field"]
+  .map((id) => document.getElementById(id));
+const modeBeforeBoxes = setMode;
+setMode = function (mode) {
+  modeBeforeBoxes(mode);
+  if (mode === "edit") {
+    addBox.append(...addParts);
+    document.getElementById("edit-panel").prepend(addBox);
+  } else {
+    adjustPopup.querySelector(".popup-head").after(...addParts);
+    addBox.remove();
+  }
+};
+</script>
+<script>
+let downX = 0, downY = 0;
+a4Page.addEventListener("pointerdown", (e) => { downX = e.clientX; downY = e.clientY; }, true);
+
+function startTyping(item) {
+  const text = item.querySelector(".item-text");
+  if (!text) return;
+  if (document.activeElement === text) text.blur();
+  const hint = text.textContent;
+  const wasGray = text.classList.contains("is-placeholder");
+  text.contentEditable = "true";
+  text.style.outline = "none";
+  text.focus({ preventScroll: true });
+  const range = document.createRange();
+  range.selectNodeContents(text);
+  if (!wasGray) range.collapse(false);
+  getSelection().removeAllRanges();
+  getSelection().addRange(range);
+  text.oninput = () => {
+    text.classList.remove("is-placeholder");
+    if (item.dataset.custom) document.getElementById("in-custom").value = text.innerText;
+  };
+  text.onblur = () => {
+    text.contentEditable = "false";
+    if (text.innerText.trim() === "") {
+      text.textContent = item.dataset.custom ? "Your text" : hint;
+      text.classList.add("is-placeholder");
+    }
+  };
+}
+
+a4Page.addEventListener("click", (e) => {
+  const item = e.target.closest(".item");
+  if (!item || !item.closest("#edit-section")) return;
+  if (e.target.matches(".resize-handle, .del-x")) return;
+  if (Math.hypot(e.clientX - downX, e.clientY - downY) < 18) startTyping(item);
+});
+
+const selectBeforeTyping = selectItem;
+selectItem = function (item) {
+  const active = document.activeElement;
+  if (active && active.classList.contains("item-text") && (!item || !item.contains(active))) active.blur();
+  selectBeforeTyping(item);
+};
+</script>
+<style>
+#edit-section .preview-toggle-btn { display: none; }
+</style>
+<script>
+const modeBeforeDefaults = setMode;
+setMode = function (mode) {
+  modeBeforeDefaults(mode);
+  if (mode !== "edit") return;
+  toggleAdjustPopup(false);
+  if (viewport.classList.contains("hidden")) togglePreview();
+};
+</script>
+<script>
+const historyRow = document.createElement("div");
+historyRow.id = "history-row";
+historyRow.className = "row-2";
+historyRow.style.marginTop = "12px";
+historyRow.innerHTML = '<button type="button" class="style-btn" id="undo-btn">Undo</button>' +
+  '<button type="button" class="style-btn" id="redo-btn">Redo</button>';
+document.getElementById("edit-panel").appendChild(historyRow);
+
+const undoStack = [], redoStack = [];
+let current, timer, holding = false;
+
+function snapshot() {
+  const list = [...a4Page.querySelectorAll(".item")].map((el) => {
+    const t = el.querySelector(".item-text");
+    return { el, style: el.getAttribute("style"), html: t && t.innerHTML,
+      textStyle: t && t.getAttribute("style"), data: t && { ...t.dataset },
+      gray: t && t.classList.contains("is-placeholder") };
+  });
+  const key = JSON.stringify(list.map((i) => [i.el.id, i.style, i.html, i.textStyle, i.gray]));
+  return { list, key };
+}
+function record() {
+  clearTimeout(timer);
+  if (holding) return;
+  const now = snapshot();
+  if (now.key === current.key) return;
+  undoStack.push(current);
+  if (undoStack.length > 50) undoStack.shift();
+  redoStack.length = 0;
+  current = now;
+  refresh();
+}
+function later() { clearTimeout(timer); timer = setTimeout(record, 400); }
+function refresh() {
+  document.getElementById("undo-btn").disabled = !undoStack.length;
+  document.getElementById("redo-btn").disabled = !redoStack.length;
+}
+function restore(state) {
+  selectItem(null);
+  a4Page.querySelectorAll(".item").forEach((el) => el.remove());
+  state.list.forEach((i) => {
+    i.el.setAttribute("style", i.style);
+    i.el.classList.remove("selected", "resizing");
+    const t = i.el.querySelector(".item-text");
+    if (t) {
+      t.innerHTML = i.html;
+      t.setAttribute("style", i.textStyle);
+      Object.assign(t.dataset, i.data);
+      t.classList.toggle("is-placeholder", i.gray);
+    }
+    a4Page.appendChild(i.el);
+  });
+  current = state;
+  refresh();
+}
+function step(from, to) {
+  if (document.activeElement) document.activeElement.blur();
+  record();
+  if (!from.length) return;
+  to.push(current);
+  restore(from.pop());
+}
+document.getElementById("undo-btn").onclick = () => step(undoStack, redoStack);
+document.getElementById("redo-btn").onclick = () => step(redoStack, undoStack);
+
+window.addEventListener("pointerdown", () => { holding = true; }, true);
+["pointerup", "pointercancel"].forEach((n) =>
+  window.addEventListener(n, () => { holding = false; later(); }, true));
+
+const modeBeforeHistory = setMode;
+setMode = function (mode) {
+  modeBeforeHistory(mode);
+  if (mode === "edit") document.getElementById("edit-panel").appendChild(historyRow);
+};
+
+window.addEventListener("load", () => {
+  current = snapshot();
+  refresh();
+  new MutationObserver(later).observe(a4Page,
+    { subtree: true, childList: true, attributes: true, characterData: true });
+});
+</script>
+<script>
+function liftTypingBox() {
+  const box = document.activeElement;
+  if (!box || !box.matches(".item-text")) return;
+  const view = window.visualViewport;
+  const height = view ? view.height : window.innerHeight;
+  const top = view ? view.offsetTop : 0;
+  const r = box.getBoundingClientRect();
+  window.scrollBy({ top: r.top + r.height / 2 - top - height * 0.4, behavior: "smooth" });
+}
+a4Page.addEventListener("focusin", (e) => {
+  if (!e.target.matches(".item-text")) return;
+  document.body.style.paddingBottom = "70vh";
+  setTimeout(liftTypingBox, 350);
+});
+a4Page.addEventListener("focusout", () => { document.body.style.paddingBottom = ""; });
+(window.visualViewport || window).addEventListener("resize", () => setTimeout(liftTypingBox, 100));
+
+const editDownloads = document.querySelector(".download-row").cloneNode(true);
+editDownloads.style.marginTop = "14px";
+const modeBeforeDownloads = setMode;
+setMode = function (mode) {
+  editDownloads.remove();
+  modeBeforeDownloads(mode);
+  if (mode === "edit") document.querySelector(".preview-column").appendChild(editDownloads);
+};
+</script>
+<script>
+const modeBeforeRegrow = setMode;
+setMode = function (mode) {
+  modeBeforeRegrow(mode);
+  if (mode === "semi") autoGrowTextareas.forEach(autoResizeTextarea);
+};
+</script>
+</body>
+</html>
